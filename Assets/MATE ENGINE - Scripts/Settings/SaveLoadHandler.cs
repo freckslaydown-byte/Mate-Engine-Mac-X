@@ -392,7 +392,8 @@ public class SaveLoadHandler : MonoBehaviour
         var payload = new Dictionary<string, object>
         {
             ["protocol"] = "mate-engine.daemon.handshake",
-            ["protocolVersion"] = 1,
+            ["protocolVersion"] = 2,
+            ["event"] = "hello",
             ["programName"] = string.IsNullOrEmpty(Application.productName) ? "Mate Engine" : Application.productName,
             ["hostname"] = GetHostname(),
             ["model"] = model,
@@ -431,6 +432,50 @@ public class SaveLoadHandler : MonoBehaviour
         try { return Dns.GetHostName(); } catch { }
         try { return Environment.MachineName; } catch { }
         return "unknown";
+    }
+
+    // ── SuperClaw daemon lifecycle (protocol v2) ─────────────────────────────
+    // A best-effort "goodbye" on quit so a daemon can track presence. Sent
+    // SYNCHRONOUSLY with a short timeout: UnityWebRequest coroutines do not get
+    // a chance to complete once the app is quitting. Never blocks shutdown for
+    // more than ~1s, and never throws into the quit path.
+    void OnApplicationQuit()
+    {
+        SendDaemonGoodbye();
+    }
+
+    void SendDaemonGoodbye()
+    {
+        if (data == null || !data.daemonEnabled || !data.daemonHandshakeEnabled
+            || string.IsNullOrEmpty(data.daemonUrl)) return;
+        try
+        {
+            var payload = new Dictionary<string, object>
+            {
+                ["protocol"] = "mate-engine.daemon.handshake",
+                ["protocolVersion"] = 2,
+                ["event"] = "goodbye",
+                ["programName"] = ProgramNameForDaemon(),
+                ["hostname"] = GetHostname(),
+                ["sentAtUtc"] = DateTime.UtcNow.ToString("o")
+            };
+            string json = JsonConvert.SerializeObject(payload);
+            var req = (HttpWebRequest)WebRequest.Create(data.daemonUrl.TrimEnd('/') + "/handshake");
+            req.Method = "POST";
+            req.ContentType = "application/json";
+            req.Timeout = 1000;
+            req.ReadWriteTimeout = 1000;
+            if (DaemonAuthToken() != null) req.Headers["X-SuperClaw-Token"] = DaemonAuthToken();
+            byte[] body = Encoding.UTF8.GetBytes(json);
+            req.ContentLength = body.Length;
+            using (var s = req.GetRequestStream()) s.Write(body, 0, body.Length);
+            using (var resp = (HttpWebResponse)req.GetResponse()) { }
+            Debug.Log("[SaveLoadHandler] Daemon goodbye sent.");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[SaveLoadHandler] Daemon goodbye failed (best-effort): " + e.Message);
+        }
     }
 
     // ── SuperClaw daemon command channel ────────────────────────────────────
