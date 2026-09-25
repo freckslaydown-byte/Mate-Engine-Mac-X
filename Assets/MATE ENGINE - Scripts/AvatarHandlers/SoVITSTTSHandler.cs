@@ -31,6 +31,15 @@ public class SoVITSTTSHandler : MonoBehaviour
 
     private Coroutine _currentTTS;
     private readonly Dictionary<string, AudioClip> _clipCache = new();
+    private readonly Queue<Utterance> _queue = new();
+
+    private struct Utterance
+    {
+        public string text;
+        public AudioClip clip;
+        public Action<AudioClip> onClipReady;
+        public Action onComplete;
+    }
 
     public bool IsPlaying => _currentTTS != null;
 
@@ -47,31 +56,49 @@ public class SoVITSTTSHandler : MonoBehaviour
         _clipCache.Clear();
     }
 
-    /// <summary>Synthesize and play. Calls onClipReady with the AudioClip for caching by caller.</summary>
+    /// <summary>Synthesize and play. If something is already speaking the request
+    /// is queued and played after it, so a burst of cues plays in order instead of
+    /// cutting each other off. Use Stop() for an explicit interrupt.</summary>
     public void Speak(string text, Action<AudioClip> onClipReady = null, Action onComplete = null)
     {
-        if (_currentTTS != null)
-        {
-            StopCoroutine(_currentTTS);
-            if (audioSource != null) audioSource.Stop();
-        }
-        _currentTTS = StartCoroutine(SpeakCoroutine(text, onClipReady, onComplete));
+        Enqueue(new Utterance { text = text, onClipReady = onClipReady, onComplete = onComplete });
     }
 
     /// <summary>Play a cached AudioClip directly without re-synthesizing.</summary>
     public void PlayClip(AudioClip clip, Action onComplete = null)
     {
         if (clip == null) return;
+        Enqueue(new Utterance { clip = clip, onComplete = onComplete });
+    }
+
+    private void Enqueue(Utterance u)
+    {
         if (_currentTTS != null)
         {
-            StopCoroutine(_currentTTS);
-            if (audioSource != null) audioSource.Stop();
+            _queue.Enqueue(u);
+            return;
         }
-        _currentTTS = StartCoroutine(PlayClipCoroutine(clip, onComplete));
+        StartUtterance(u);
+    }
+
+    private void StartUtterance(Utterance u)
+    {
+        _currentTTS = (u.clip != null)
+            ? StartCoroutine(PlayClipCoroutine(u.clip, u.onComplete))
+            : StartCoroutine(SpeakCoroutine(u.text, u.onClipReady, u.onComplete));
+    }
+
+    /// <summary>Called when the current utterance finishes; starts the next queued one.</summary>
+    private void FinishCurrent()
+    {
+        _currentTTS = null;
+        if (_queue.Count > 0)
+            StartUtterance(_queue.Dequeue());
     }
 
     public void Stop()
     {
+        _queue.Clear();
         if (_currentTTS != null)
         {
             StopCoroutine(_currentTTS);
@@ -88,8 +115,8 @@ public class SoVITSTTSHandler : MonoBehaviour
             audioSource.Play();
             yield return new WaitWhile(() => audioSource.isPlaying);
         }
-        _currentTTS = null;
         onComplete?.Invoke();
+        FinishCurrent();
     }
 
     private IEnumerator SpeakCoroutine(string text, Action<AudioClip> onClipReady, Action onComplete)
@@ -98,6 +125,7 @@ public class SoVITSTTSHandler : MonoBehaviour
         if (data == null || !data.ttsEnabled || string.IsNullOrEmpty(data.ttsApiUrl))
         {
             onComplete?.Invoke();
+            FinishCurrent();
             yield break;
         }
 
@@ -129,6 +157,7 @@ public class SoVITSTTSHandler : MonoBehaviour
         {
             Debug.LogError($"[SoVITSTTSHandler] TTS error {req.responseCode}: {req.downloadHandler.text}");
             onComplete?.Invoke();
+            FinishCurrent();
             yield break;
         }
 
@@ -145,6 +174,7 @@ public class SoVITSTTSHandler : MonoBehaviour
         {
             Debug.LogError("[SoVITSTTSHandler] Failed to load audio: " + audioReq.error);
             onComplete?.Invoke();
+            FinishCurrent();
             yield break;
         }
 
@@ -153,6 +183,7 @@ public class SoVITSTTSHandler : MonoBehaviour
         {
             Debug.LogError("[SoVITSTTSHandler] AudioClip is null or empty");
             onComplete?.Invoke();
+            FinishCurrent();
             yield break;
         }
 
@@ -167,7 +198,7 @@ public class SoVITSTTSHandler : MonoBehaviour
             yield return new WaitWhile(() => audioSource.isPlaying);
         }
 
-        _currentTTS = null;
         onComplete?.Invoke();
+        FinishCurrent();
     }
 }

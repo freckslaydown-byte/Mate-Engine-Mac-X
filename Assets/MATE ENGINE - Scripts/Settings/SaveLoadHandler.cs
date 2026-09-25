@@ -476,12 +476,18 @@ public class SaveLoadHandler : MonoBehaviour
                     string id = (string)cmd["id"];
                     string type = (string)cmd["type"];
                     string text = (string)cmd["text"];
-                    string status = "failed";
                     if (type == "speak" && !string.IsNullOrEmpty(text))
                     {
-                        status = ExecuteSpeakCommand(text) ? "done" : "failed";
+                        // Ack on COMPLETION, not on start: the daemon gates the next
+                        // cue on this ack, so the pet finishes a sentence before the
+                        // next one is served (fixes cues cutting each other off).
+                        ExecuteSpeakCommand(text, ok =>
+                            StartCoroutine(SendDaemonCommandAck(id, ok ? "done" : "failed")));
                     }
-                    StartCoroutine(SendDaemonCommandAck(id, status));
+                    else
+                    {
+                        StartCoroutine(SendDaemonCommandAck(id, "failed"));
+                    }
                 }
             }
             catch (Exception e)
@@ -492,11 +498,12 @@ public class SaveLoadHandler : MonoBehaviour
         commandPollInFlight = false;
     }
 
-    bool ExecuteSpeakCommand(string text)
+    bool ExecuteSpeakCommand(string text, Action<bool> onDone)
     {
         if (data != null && !data.ttsEnabled)
         {
             Debug.LogWarning("[SaveLoadHandler] Daemon speak ignored: ttsEnabled is false.");
+            onDone?.Invoke(false);
             return false;
         }
         var tts = UnityEngine.Object.FindAnyObjectByType<SoVITSTTSHandler>();
@@ -511,7 +518,9 @@ public class SaveLoadHandler : MonoBehaviour
             UnityEngine.Object.DontDestroyOnLoad(go);
         }
         Debug.Log("[SaveLoadHandler] Daemon speak: " + text);
-        tts.Speak(text);
+        // onDone fires when the utterance actually finishes (or fails), not when
+        // synthesis starts.
+        tts.Speak(text, null, () => onDone?.Invoke(true));
         return true;
     }
 
