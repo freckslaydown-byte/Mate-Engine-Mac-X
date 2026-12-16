@@ -77,7 +77,7 @@ Based on the upstream `Prepare 3.4 Features` branch (after X3.3).
 | 13-language i18n | ✅ | EN / zh-Hans / zh-Hant / ja / ko / de / es / fr / pl / ru / tr / uk / kk — JA/ZH priority | Use cases |
 | AI chat | ✅ | LLM backend replaced with the Anthropic API | Advancing technology |
 | TTS voice | ✅ | GPT-SoVITS; independent volume control, repeat & interrupt playback | Advancing technology |
-| SuperClaw daemon (handshake + TTS speak) | 🚧 | Reports program/hostname/model on startup and model change; remote speak via GPT-SoVITS. On `feature/daemon-handshake` / `feature/daemon-commands`, merges after M2 cleanup | Advancing technology |
+| SuperClaw daemon (handshake + TTS speak) | ✅ | Reports program/hostname/model on startup and model change; remote speak via GPT-SoVITS. Merged to `main` | Advancing technology |
 | Crash recovery | ✅ | Dedicated crash-recovery scene + temporary empty scene | macOS currency |
 | CJK & Korean font fallback | ✅ | Dynamic font fallback, no more "tofu" boxes | Use cases |
 | VRM file picker | ✅ | Fixed macOS file-picker line-wrapping that misread VRM as DLC | macOS currency |
@@ -244,7 +244,7 @@ This is a community port — features and future updates depend on the original 
 | 13言語のローカライズ | ✅ | EN / 簡中 / 繁中 / 日本語 / 韓国語 / 独語 / 西語 / 仏語 / 波語 / 露語 / トルコ語 / ウクライナ語 / カザフ語 — 日本語・中国語優先 | ユースケース |
 | AIチャット | ✅ | LLMバックエンドを Anthropic API に差し替え | 技術の進化 |
 | TTS音声 | ✅ | GPT-SoVITS；個別音量、繰り返し/割り込み再生に対応 | 技術の進化 |
-| SuperClaw デーモン（ハンドシェイク＋TTS発話） | 🚧 | 起動時とモデル変更時にプログラム名/ホスト名/モデル情報を報告；GPT-SoVITS によるリモート発話。`feature/daemon-handshake` / `feature/daemon-commands` で開発中、M2 クリーンアップ後に main へマージ | 技術の進化 |
+| SuperClaw デーモン（ハンドシェイク＋TTS発話） | ✅ | 起動時とモデル変更時にプログラム名/ホスト名/モデル情報を報告；GPT-SoVITS によるリモート発話。main へマージ済み | 技術の進化 |
 | クラッシュリカバリ | ✅ | 専用のクラッシュリカバリシーン＋一時的な空シーン | macOS現行性 |
 | 日中韓フォントのフォールバック | ✅ | 動的フォントフォールバックで「豆腐」表示を防止 | ユースケース |
 | VRMファイル選択 | ✅ | macOSのファイル選択ダイアログの改行によりVRMがDLCと誤判定される問題を修正 | macOS現行性 |
@@ -410,7 +410,7 @@ SIGN_IDENTITY="Developer ID Application: あなたの名前 (TEAMID)" NOTARIZE=1
 | 13 语言本地化 | ✅ | EN / 简中 / 繁中 / 日 / 韩 / 德 / 西 / 法 / 波兰 / 俄 / 土耳其 / 乌克兰 / 哈萨克 — 优先维护日文与中文 | 使用场景 |
 | AI 对话 | ✅ | LLM 后端替换为 Anthropic API | 技术进步 |
 | 语音合成 TTS | ✅ | GPT-SoVITS；独立音量控制、可重复/打断播放 | 技术进步 |
-| SuperClaw 守护进程（握手 + TTS 语音） | 🚧 | 启动及模型变更时报告程序名/主机名/模型信息；通过 GPT-SoVITS 远程发声。在 `feature/daemon-handshake` / `feature/daemon-commands` 分支开发，M2 清理后合入 main | 技术进步 |
+| SuperClaw 守护进程（握手 + TTS 语音） | ✅ | 启动及模型变更时报告程序名/主机名/模型信息；通过 GPT-SoVITS 远程发声。已合入 main | 技术进步 |
 | 崩溃恢复 | ✅ | 专门的崩溃恢复场景 + 临时空场景 | macOS 时效 |
 | 中/韩文等字体回退 | ✅ | 动态字体回退，避免“豆腐块” | 使用场景 |
 | VRM 文件选择 | ✅ | 修复 macOS 文件选择器换行导致 VRM 被误判为 DLC 的问题 | macOS 时效 |
