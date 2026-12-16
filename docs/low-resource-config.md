@@ -9,8 +9,8 @@ Guidance for running Mate Engine on resource-light machines — the MacBook Neo
 > break. コード部分は翻訳せず、そのままコピーしてください。代码块请勿翻译，请原样复制。
 
 > **Scope note:** the daemon settings (`daemonEnabled` / `daemonHandshakeEnabled`
-> / `daemonCommandPollingEnabled`) exist on the `feature/daemon-handshake` and
-> `feature/daemon-commands` branches and land in `main` after the M2 cleanup.
+> / `daemonCommandPollingEnabled`) are on `main` (shipped with M1–M2: handshake
+> and command channel).
 > The TTS settings (`ttsApiUrl` etc.) are already present everywhere.
 >
 > **Need to stand up the TTS server itself (install, reference voice, self-host
