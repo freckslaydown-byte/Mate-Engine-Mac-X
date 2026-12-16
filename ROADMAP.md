@@ -30,7 +30,7 @@ The fork starts at `v1.0.0` (2026-08-02). Every milestone lives on its own branc
 | ID | Milestone | Branch | Status |
 |----|-----------|--------|--------|
 | M1 | SuperClaw daemon handshake — report program + hostname + model on startup and model change | `feature/daemon-handshake` | **DONE** (2026-09-01) |
-| M1a | SuperClaw daemon lifecycle — handshake protocol v2 (`event: "hello"` on startup, `event: "goodbye"` on quit) so a daemon can track presence; extension of M1, not a new milestone | `feature/daemon-lifecycle-goodbye` | **DONE** (2026-09-25) — goodbye is sent best-effort and synchronously from `OnApplicationQuit` (1s timeout; coroutines do not finish during quit); presence only, the app does not act on a departure. Refs #11. `merge: <PENDING>` |
+| M1a | SuperClaw daemon lifecycle — handshake protocol v2 (`event: "hello"` on startup, `event: "goodbye"` on quit) so a daemon can track presence; extension of M1, not a new milestone | `feature/daemon-lifecycle-goodbye` | **DONE** (2026-09-25) — goodbye is sent best-effort and synchronously from `OnApplicationQuit` (1s timeout; coroutines do not finish during quit); presence only, the app does not act on a departure. Refs #11. Merged at `707522fa` (merge PR #13) |
 | M2 | SuperClaw daemon command channel — remote speak via GPT-SoVITS TTS | `feature/daemon-commands-no-ui` | **DONE** (2026-09-03) — shipped from `feature/daemon-commands-no-ui`, which carries none of the backed-out drag commits; the dirty `feature/daemon-commands` branch was retired |
 | M3 | macOS dev loop — `update_macos.sh` pull / build / kill / install | `main` | **DONE** (2026-09-02) |
 | M4 | Licensing & third-party compliance — NOTICE.txt, license index, folder fixes | `docs/licensing` | **DONE** (2026-09-02) |
