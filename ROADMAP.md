@@ -30,7 +30,6 @@ The fork starts at `v1.0.0` (2026-08-02). Every milestone lives on its own branc
 | ID | Milestone | Branch | Status |
 |----|-----------|--------|--------|
 | M1 | SuperClaw daemon handshake — report program + hostname + model on startup and model change | `feature/daemon-handshake` | **DONE** (2026-09-01) |
-| M1a | SuperClaw daemon lifecycle — handshake protocol v2 (`event: "hello"` on startup, `event: "goodbye"` on quit) so a daemon can track presence; extension of M1, not a new milestone | `feature/daemon-lifecycle-goodbye` | **DONE** (2026-09-25) — goodbye is sent best-effort and synchronously from `OnApplicationQuit` (1s timeout; coroutines do not finish during quit); presence only, the app does not act on a departure. Refs #11. Merged at `707522fa` (merge PR #13) |
 | M2 | SuperClaw daemon command channel — remote speak via GPT-SoVITS TTS | `feature/daemon-commands-no-ui` | **DONE** (2026-09-03) — shipped from `feature/daemon-commands-no-ui`, which carries none of the backed-out drag commits; the dirty `feature/daemon-commands` branch was retired |
 | M3 | macOS dev loop — `update_macos.sh` pull / build / kill / install | `main` | **DONE** (2026-09-02) |
 | M4 | Licensing & third-party compliance — NOTICE.txt, license index, folder fixes | `docs/licensing` | **DONE** (2026-09-02) |
@@ -38,6 +37,7 @@ The fork starts at `v1.0.0` (2026-08-02). Every milestone lives on its own branc
 | M6 | Land the chat/drag revert (`ede57bf5`) so no milestone branch carries backed-out work | `fix/revert-drag-chat` | **CANCELLED** (2026-09-03) — superseded: `feature/daemon-commands` (the only branch carrying the backed-out work) was deleted, so nothing remains to revert on `main` |
 | M7 | First release from this fork — publish `v1.1.0` (`main` = tag + universal build + `MateEngineX-vX.Y.Z-macOS.zip` + DMG + GitHub Release, so README "Download & Usage" becomes true) | `main` (release) | **DONE** (2026-09-05) — `v1.1.0` tagged at `2154a60c` (merge PR #8); `MateEngineX-v1.1.0-macOS.zip` + DMG published to [Releases](https://github.com/freckslaydown-byte/Mate-Engine-Mac-X/releases) |
 | M8 | Dance-along — pet hears a song it already "knows" and dances the matching choreography (fingerprint library ↔ VMD-derived Unity dance clips, auto-played in sync) | `feature/dance-along` | **QUEUED** — scoped as backlog items B7–B12 |
+| M9 | SuperClaw daemon lifecycle — handshake protocol v2 (`event: "hello"` on startup, `event: "goodbye"` on quit) so a daemon can track presence | `feature/daemon-lifecycle-goodbye` | **DONE** (2026-09-25) — goodbye is sent best-effort and synchronously from `OnApplicationQuit` (1s timeout; coroutines do not finish during quit); presence only, the app does not act on a departure. Refs #11. Merged at `707522fa` (merge PR #13) |
 
 ### Backlog (proposed, unstarted)
 
