@@ -11,7 +11,7 @@
 | **Platform** | Apple Silicon (M1 and newer) · macOS 26+ (not Intel, not macOS ≤ 15) |
 | **Engine** | Unity 6000.4.8f1 + native Objective-C plugins |
 | **License** | MateEngine Pro License v2.1 (see [LICENSE.md](LICENSE.md)) |
-| **Docs** | [ROADMAP.md](ROADMAP.md) (milestones & vision) · [VERSIONING.md](VERSIONING.md) (branching & backout) · [gpt-sovits-setup.md](docs/gpt-sovits-setup.md) (TTS: self-host vs cloud, app config) · [low-resource-config.md](docs/low-resource-config.md) (MacBook Neo & low-memory Macs) |
+| **Docs** | [ROADMAP.md](ROADMAP.md) (milestones & vision) · [VERSIONING.md](VERSIONING.md) (branching & backout) · [gpt-sovits-setup.md](docs/gpt-sovits-setup.md) (TTS: self-host vs cloud, app config) · [low-resource-config.md](docs/low-resource-config.md) (MacBook Neo & low-memory Macs) · [known-issues.md](docs/known-issues.md) (known issues & caveats) |
 
 > ⚠️ **Unofficial notice** — This is a community-made, **unofficial** port. The official project targets Windows. This project is forked from [`CJackHwang/Mate-Engine-Mac-X`](https://github.com/CJackHwang/Mate-Engine-Mac-X), which itself continues the unfinished [`BNDSer/Mate-Engine-Mac`](https://github.com/BNDSer/Mate-Engine-Mac) branch. Note that `Marksonthegamer/Mate-Engine-Linux-Port` is a separate, also-unofficial Linux port and is unrelated to this macOS port.
 >
@@ -186,7 +186,7 @@ This is a community port — features and future updates depend on the original 
 
 # 🍎 Mate Engine macOS 版
 
-> 📄 **ドキュメント（英語のみ・翻訳推奨）** — [gpt-sovits-setup.md](docs/gpt-sovits-setup.md)（GPT-SoVITS のセットアップ：自前サーバー vs クラウド、アプリ設定）・ [low-resource-config.md](docs/low-resource-config.md)（MacBook Neo 等の低スペック Mac 向け設定）。ブラウザの翻訳機能をご利用ください。**コード部分は翻訳せず、そのままコピーしてください。**
+> 📄 **ドキュメント（英語のみ・翻訳推奨）** — [gpt-sovits-setup.md](docs/gpt-sovits-setup.md)（GPT-SoVITS のセットアップ：自前サーバー vs クラウド、アプリ設定）・ [low-resource-config.md](docs/low-resource-config.md)（MacBook Neo 等の低スペック Mac 向け設定）・ [known-issues.md](docs/known-issues.md)（既知の問題と注意点）。ブラウザの翻訳機能をご利用ください。**コード部分は翻訳せず、そのままコピーしてください。**
 
 **非公式ネイティブ macOS 移植版 — カスタム VRM アバター対応のデスクトップペットアプリ。** Apple Silicon（M1 以降）· macOS 26+ 対応。
 
@@ -352,7 +352,7 @@ SIGN_IDENTITY="Developer ID Application: あなたの名前 (TEAMID)" NOTARIZE=1
 
 # 🍎 伙伴引擎 macOS 版
 
-> 📄 **文档（仅英文・建议用浏览器翻译）** — [gpt-sovits-setup.md](docs/gpt-sovits-setup.md)（GPT-SoVITS 设置：自建服务器 vs 云端、应用配置）・ [low-resource-config.md](docs/low-resource-config.md)（MacBook Neo 等低配 Mac 的配置）。请使用浏览器的翻译功能阅读。**代码块请勿翻译，直接复制即可。**
+> 📄 **文档（仅英文・建议用浏览器翻译）** — [gpt-sovits-setup.md](docs/gpt-sovits-setup.md)（GPT-SoVITS 设置：自建服务器 vs 云端、应用配置）・ [low-resource-config.md](docs/low-resource-config.md)（MacBook Neo 等低配 Mac 的配置）・ [known-issues.md](docs/known-issues.md)（已知问题与注意事项）。请使用浏览器的翻译功能阅读。**代码块请勿翻译，直接复制即可。**
 
 **非官方 macOS 原生移植版 — 支持自定义 VRM 角色的桌面宠物应用。** 支持 Apple Silicon（M1 及更新）· macOS 26+。
 
