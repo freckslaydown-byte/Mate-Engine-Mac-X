@@ -127,7 +127,7 @@ All of that was removed by `ede57bf5` (2026-09-03, "Behavior returns to legacy d
 
 ## 8. The chat bubble can open partly or entirely off-screen to the left
 
-**What you see.** With the model positioned on the left side of the screen, right-click the model and choose Chat: the speech bubble opens partly or entirely off-screen to the left, so it cannot be read.
+**What you see.** With the model positioned on the left side of the screen, secondary-click the model — two-finger click on a trackpad, or Control-click on any device — and choose Chat: the speech bubble opens partly or entirely off-screen to the left, so it cannot be read.
 
 **Why it happens.** The chat UI is the scene-authored panel `ChatMenuPanel`, a child of the `ChatBot AI` screen-space-camera canvas. `ChatBot` is wired to it — the component's `inputContainer` is that panel and its `chatContainer` is the `Content` object inside it (`Assets/MATE ENGINE - Scenes/Mate Engine Main.unity:161080` and `:161079`). The panel is anchored at the canvas centre with a **fixed** offset — `m_AnchoredPosition: {x: -368, y: -70}`, size 550x600, local scale 0.8 (`:263761`, `:263762`, `:263751`) — so it always sits left of centre. No script in the tree references it: no `.cs` file names it, and the settings-panel edge flip in `Assets/MATE ENGINE - Scripts/Settings/SettingsMenuPosition.cs` does not track it (its list is the settings menus only) — so nothing in C# repositions it at runtime.
 
