@@ -113,7 +113,7 @@ then grant the permission again when the app asks. To avoid this entirely, sign 
 
 **How to check.** Watch the pet while dropping it straddling the seam between two displays. The recentre path is `MacWindowHelper.ConstrainWindowToScreens()`, called from `Assets/MATE ENGINE - Scripts/AvatarHandlers/AvatarWindowHandler.cs:294` on frames where a drag has ended, the pet is not window-sitting (`snappedHWND == IntPtr.Zero`), and it is not mid-drag; it returns `false` without moving when the guard at `:165` holds. Note that it is not the only code that moves the window — `MacWindowHelper.MoveWindowTopLeft()` is also called from `AvatarHideHandler.cs:595`, `AvatarLocomotionController.cs:782`, and `MoveToPrimaryScreen.cs:62` (its macOS branch — that tool has a separate Windows path).
 
-**Status.** Unresolved and untracked — no issue, no PR. A run of clamp/recentre fixes existed and was backed out, not fixed:
+**Status.** Unresolved and unreproduced since — tracked as issue #18; the issue being open does not make it fixed. A run of clamp/recentre fixes existed and was backed out, not superseded:
 
 - `87a070cb` ("ConstrainWindowToScreens no longer yanks pet off the right of primary") added `minVisiblePx = 32` and `RectIntersectsAnyMonitor`, so the window is recentred only when it is almost entirely off every monitor.
 - `9a1f38b1` ("clamp window fully within desktop during raw drag") clamped a dragged window fully inside the desktop.
@@ -141,7 +141,7 @@ That said, this is **inference, not observation**. The Editor was not run for th
 
 A practical workaround follows from the same geometry rather than being proven: keep the pet away from the left display edge, or widen the window, and the bubble has room to open on screen.
 
-**Status.** Reproducible as of 2026-12-17 (operator report). A side-following bubble layout — where the widget hugs the model's screen side instead of a fixed side — lived in `c837be7c..0de914e3` ("Chat widget side-follow — bubbles hug model side", including `4ec883a3`, which chose the side from the window position rather than the model's viewport). It was backed out by `ede57bf5` for diluting milestone work, not because it was evaluated as a fix. The repository does **not** record that experiment as a fix for this off-screen case, so read it as where this line of work lived, not as the fix that was removed. It is recoverable from history (`git revert ede57bf5`) if it proves relevant. No issue has been opened for this.
+**Status.** Reproducible as of 2026-12-17 (operator report). A side-following bubble layout — where the widget hugs the model's screen side instead of a fixed side — lived in `c837be7c..0de914e3` ("Chat widget side-follow — bubbles hug model side", including `4ec883a3`, which chose the side from the window position rather than the model's viewport). It was backed out by `ede57bf5` for diluting milestone work, not because it was evaluated as a fix. The repository does **not** record that experiment as a fix for this off-screen case, so read it as where this line of work lived, not as the fix that was removed. It is recoverable from history (`git revert ede57bf5`) if it proves relevant. Tracked as issue #17.
 
 ---
 
