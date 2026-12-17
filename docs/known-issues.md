@@ -5,7 +5,7 @@
 > **code blocks verbatim** — never translate them — or your configuration will
 > break. コード部分は翻訳せず、そのままコピーしてください。代码块请勿翻译，请原样复制。
 
-This is not a bug tracker. It is the short list of things this fork *knows* is wrong, incomplete, or deliberately best-effort, written down so nobody has to rediscover it. Anything that is a live defect and being worked on belongs in the issue tracker; anything here is either working as designed or waiting on work that already exists.
+This is not a bug tracker. It is the short list of things this fork *knows* is wrong, incomplete, or deliberately best-effort, written down so nobody has to rediscover it. Anything that is a live defect and being worked on belongs in the issue tracker; anything here is working as designed, waiting on work that already exists, or a known defect documented here and tracked as an issue.
 
 Format: **what you see**, **why it happens**, **what to expect**, and **how to check**. Where something has only been verified on one machine, that is stated rather than implied.
 
@@ -113,7 +113,7 @@ then grant the permission again when the app asks. To avoid this entirely, sign 
 
 **How to check.** Watch the pet while dropping it straddling the seam between two displays. The recentre path is `MacWindowHelper.ConstrainWindowToScreens()`, called from `Assets/MATE ENGINE - Scripts/AvatarHandlers/AvatarWindowHandler.cs:294` on frames where a drag has ended, the pet is not window-sitting (`snappedHWND == IntPtr.Zero`), and it is not mid-drag; it returns `false` without moving when the guard at `:165` holds. Note that it is not the only code that moves the window — `MacWindowHelper.MoveWindowTopLeft()` is also called from `AvatarHideHandler.cs:595`, `AvatarLocomotionController.cs:782`, and `MoveToPrimaryScreen.cs:62` (its macOS branch — that tool has a separate Windows path).
 
-**Status.** Unresolved and unreproduced since — tracked as issue #18; the issue being open does not make it fixed. A run of clamp/recentre fixes existed and was backed out, not superseded:
+**Status.** Unresolved and not reproduced since — tracked as issue #18; the issue being open does not make it fixed. A run of clamp/recentre fixes existed and was backed out, not superseded:
 
 - `87a070cb` ("ConstrainWindowToScreens no longer yanks pet off the right of primary") added `minVisiblePx = 32` and `RectIntersectsAnyMonitor`, so the window is recentred only when it is almost entirely off every monitor.
 - `9a1f38b1` ("clamp window fully within desktop during raw drag") clamped a dragged window fully inside the desktop.
