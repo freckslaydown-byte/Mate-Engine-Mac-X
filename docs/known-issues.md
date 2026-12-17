@@ -103,6 +103,48 @@ then grant the permission again when the app asks. To avoid this entirely, sign 
 
 ---
 
+## 7. The pet window can be pulled back toward a primary display near a monitor edge
+
+**What you see.** Under some multi-monitor arrangements a window you have deliberately placed does not stay where you put it — it is pulled back toward a monitor and the pet cannot be parked where you left it. The shape recorded the last time this was seen — while a raw drag-to-cursor mode was still in the tree, as the Status section notes — was a 2560 px primary display with a 2304 px monitor to its right: the window could be pushed off the right of the primary far enough that the pet could not sit on the primary's right half, and on drop the app snapped the pet back to the primary's centre. **It has not been reproduced since, and it is not confirmed to bite the shipped build** — treat it as a known-unfixed class of defect, not a step you will definitely hit.
+
+**Why it happens.** The shipped drag behaviour is the legacy one. `ConstrainWindowToScreens()` in `Assets/MATE ENGINE - System Tray/MacOSTray/MacWindowHelper.cs:144` recentres the window onto the best-overlapping monitor whenever the guard at `:165` fails — and that guard passes only when the window still overlaps some monitor (`overlap > 0`) *and* its centre point happens to be inside some monitor rect (`centerVisible`). A window large enough to straddle two displays can have its centre land on the gap between them, or past the primary's edge, while still visibly overlapping the primary. When that happens the guard fails and the window is placed horizontally centred on that monitor with its top edge 40% of the way down it (`:167`–`:169`). The rule is "keep the centre on a monitor", not "keep the window reachable".
+
+**What to expect.** The recentre is intentional legacy behaviour and there is no fix in the tree. If you place a large window so that its midpoint sits in the dead space between two displays, expect it to move.
+
+**How to check.** Watch the pet while dropping it straddling the seam between two displays. The recentre path is `MacWindowHelper.ConstrainWindowToScreens()`, called from `Assets/MATE ENGINE - Scripts/AvatarHandlers/AvatarWindowHandler.cs:294` on frames where a drag has ended, the pet is not window-sitting (`snappedHWND == IntPtr.Zero`), and it is not mid-drag; it returns `false` without moving when the guard at `:165` holds. Note that it is not the only code that moves the window — `MacWindowHelper.MoveWindowTopLeft()` is also called from `AvatarHideHandler.cs:595`, `AvatarLocomotionController.cs:782`, and `MoveToPrimaryScreen.cs:62` (its macOS branch — that tool has a separate Windows path).
+
+**Status.** Unresolved and untracked — no issue, no PR. A run of clamp/recentre fixes existed and was backed out, not fixed:
+
+- `87a070cb` ("ConstrainWindowToScreens no longer yanks pet off the right of primary") added `minVisiblePx = 32` and `RectIntersectsAnyMonitor`, so the window is recentred only when it is almost entirely off every monitor.
+- `9a1f38b1` ("clamp window fully within desktop during raw drag") clamped a dragged window fully inside the desktop.
+- `9f625cef` and `e0a3a53c` added stuck-drag recovery for a drag pinned at a monitor edge or a lost mouse-up.
+
+The commit messages record the original symptom: a 2560 px window on a 2560 px primary plus a 2304 px monitor to the right could push its model off the right of the primary "so the pet could never sit on the right half of the primary", and the app "snapped the pet back to primary center the instant you dropped it, making the right portion of the primary monitor unreachable".
+
+All of that was removed by `ede57bf5` (2026-09-03, "Behavior returns to legacy drag-with-snap and original bubble layout"). The detail that matters: the raw drag-to-cursor *feature* and the *clamp fixes* were written together and reverted together, so the workarounds are gone and the underlying placement defect was never independently fixed. The whole series sits in `af241665..38cac2ce` and is recoverable from history — `git revert ede57bf5` re-applies it (see `VERSIONING.md:102`). Not reproduced since; not scheduled.
+
+---
+
+## 8. The chat bubble can open partly or entirely off-screen to the left
+
+**What you see.** With the model positioned on the left side of the screen, right-click the model and choose Chat: the speech bubble opens partly or entirely off-screen to the left, so it cannot be read.
+
+**Why it happens.** The chat UI is the scene-authored panel `ChatMenuPanel`, a child of the `ChatBot AI` screen-space-camera canvas. `ChatBot` is wired to it — the component's `inputContainer` is that panel and its `chatContainer` is the `Content` object inside it (`Assets/MATE ENGINE - Scenes/Mate Engine Main.unity:161080` and `:161079`). The panel is anchored at the canvas centre with a **fixed** offset — `m_AnchoredPosition: {x: -368, y: -70}`, size 550x600, local scale 0.8 (`:263761`, `:263762`, `:263751`) — so it always sits left of centre. No script in the tree references it: no `.cs` file names it, and the settings-panel edge flip in `Assets/MATE ENGINE - Scripts/Settings/SettingsMenuPosition.cs` does not track it (its list is the settings menus only) — so nothing in C# repositions it at runtime.
+
+Inside that panel the bubbles are positioned by `ChatBot.Start()` (`Assets/LLMUnity/Samples/ChatBot/ChatBot.cs:96`, `:111`), which builds two layouts: `playerUI` with `leftPosition = 0` (`:104`) and `aiUI` with `leftPosition = 1` (`:119`). `Bubble.SetBubblePosition()` copies that into the bubble's pivot and anchors (`Assets/LLMUnity/Samples/ChatBot/Bubble.cs:100`–`:102`) and flips the horizontal offset sign for the right-anchored case (`:105`). So player and input bubbles anchor to the **left** edge of the chat container and AI bubbles to the **right**. Bubble width comes from `bubbleWidth` (`ChatBot.cs:23`, set to 500 in the scene at `Mate Engine Main.unity:161086`) while the bubble column they sit in is 453 units wide with a 17-unit scrollbar inset (`Mate Engine Main.unity:89667` and `:119618`, so about 436 units of usable width) — a bubble is therefore wider than its column and overflows the column on whichever side it is anchored to. That is a layout fact, not a proven cause of the reported case.
+
+There is **no clamp to the display or window bounds anywhere in that path**: `UpdateBubblePositions()` (`ChatBot.cs:351`) writes only the Y coordinate (`:358`) and never touches x, and neither `ChatBot.cs` nor `Bubble.cs` contains any reference to `Screen`, the current resolution, monitors, or a clamp.
+
+The relation to the model is the part that is easy to miss: the pet window *is* the app window, so "the model on the left side of the screen" means the window is sitting near the left display edge — the model's side of the screen is the window's location. `ChatMenuPanel` is a child of that window's canvas, anchored at the canvas centre (anchors 0.5/0.5) with a **fixed** `m_AnchoredPosition.x = -368` and a 550-wide rect, so its left extent sits several hundred units left of the window's centre — by the raw numbers, 368 plus half of 550, about 640 units — regardless of where the window is, and nothing clamps it to the display or the window rect. Near the left edge of a display, or with a narrow window, that puts it outside. This geometry accounts for the observation: a 550-wide panel fixed 368 units left of centre is consistent with the bubble opening off-screen to the left exactly when the window is near the left display edge.
+
+That said, this is **inference, not observation**. The Editor was not run for this entry and no frame-by-frame repro was traced, so the precise clipping path — which stage scissors the panel, and against which boundary — is inferred rather than observed. **The exact cause of the left-edge case therefore remains unconfirmed; do not read this as a confirmed root cause.** The verified facts are the geometry above and the absence of any clamp; the causal chain from window position to the visible clipping is reasoning from those facts.
+
+A practical workaround follows from the same geometry rather than being proven: keep the pet away from the left display edge, or widen the window, and the bubble has room to open on screen.
+
+**Status.** Reproducible as of 2026-12-17 (operator report). A side-following bubble layout — where the widget hugs the model's screen side instead of a fixed side — lived in `c837be7c..0de914e3` ("Chat widget side-follow — bubbles hug model side", including `4ec883a3`, which chose the side from the window position rather than the model's viewport). It was backed out by `ede57bf5` for diluting milestone work, not because it was evaluated as a fix. The repository does **not** record that experiment as a fix for this off-screen case, so read it as where this line of work lived, not as the fix that was removed. It is recoverable from history (`git revert ede57bf5`) if it proves relevant. No issue has been opened for this.
+
+---
+
 ## Reporting something not on this list
 
 If it is a live defect, open an issue — this file is for things we already know about. If something here has changed, a docs issue is the right place to say so.
